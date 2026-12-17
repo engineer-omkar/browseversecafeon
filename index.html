@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Velvet Roast Cafe — Sample by BrowseVerse</title>
+
+    <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Clean Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF7F8',
+                        espresso: '#2C1F1A',
+                        caramel: '#B98F37',
+                        'caramel-dark': '#9A7429',
+                        sage: '#F5FFF8',
+                        'sage-border': '#CBEAD4',
+                        'warm-card': '#FFFFFF',
+                        'muted-cocoa': '#7A6860',
+                        'soft-border': '#EAE2DF'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(44, 31, 26, 0.05)',
+                        'float': '0 10px 30px -5px rgba(44, 31, 26, 0.18)',
+                        'modal': '0 -8px 40px rgba(44, 31, 26, 0.2)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base aesthetic setup */
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #FAF7F8;
+            color: #2C1F1A;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Hide scrollbars cleanly for horizontal category pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Slide-up modal transitions */
+        .modal-backdrop {
+            transition: opacity 0.28s ease;
+        }
+        .modal-sheet {
+            transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Subtle card hover/tap feel */
+        .menu-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .menu-card:active {
+            transform: scale(0.985);
+        }
+
+        /* Veg / Non-Veg Dot Indicator */
+        .diet-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .diet-dot::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+        }
+        .diet-veg {
+            border: 1.5px solid #2E7D32;
+            background-color: #F5FFF8;
+        }
+        .diet-veg::after {
+            background-color: #2E7D32;
+        }
+        .diet-nonveg {
+            border: 1.5px solid #B71C1C;
+            background-color: #FFF5F5;
+        }
+        .diet-nonveg::after {
+            background-color: #B71C1C;
+        }
+
+        /* Toast notification animation */
+        @keyframes fadeUpOut {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
+        }
+        .toast-anim {
+            animation: fadeUpOut 2.2s ease forwards;
+        }
+
+        /* Floating Cart Bar subtle shrink-and-settle pop when adding items */
+        @keyframes cartPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(0.93); }
+            70% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .cart-pop {
+            animation: cartPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Count badge quick bounce */
+        @keyframes badgeBump {
+            0% { transform: scale(1); }
+            40% { transform: scale(0.8); }
+            75% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+        .badge-bump {
+            animation: badgeBump 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-cream text-espresso min-h-screen flex flex-col">
+
+    <!-- Main Mobile-First Container (Centered gracefully on desktop/tablet) -->
+    <div class="w-full max-w-[600px] mx-auto flex-1 flex flex-col relative pb-28">
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-soft-border">
+            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+                <!-- Brand Identity + More Menu Button -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button
+                        type="button"
+                        onclick="openNavMenu()"
+                        class="shrink-0 w-9 h-9 rounded-xl bg-white border border-soft-border flex items-center justify-center text-espresso hover:border-caramel hover:bg-cream transition active:scale-95 shadow-sm"
+                        aria-label="Open menu options"
+                        title="More options"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+                        </svg>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 class="font-serif text-xl sm:text-2xl font-bold text-espresso leading-tight truncate">
+                            Velvet Roast Cafe
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Table Badge -->
+                <div class="shrink-0 flex items-center gap-1.5 bg-sage border border-sage-border px-3 py-1.5 rounded-full shadow-sm">
+                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v8m14-8v8M7 6h10l1 4H6l1-4z"/>
+                    </svg>
+                    <span class="text-xs font-bold text-emerald-900 tracking-wide">Table 04</span>
+                </div>
+            </div>
+
+            <!-- Horizontal Category Filter Pills -->
+            <div class="px-4 pb-3 pt-1 flex items-center gap-3 overflow-x-auto no-scrollbar" id="categoryPills">
+                <!-- Dynamically populated by JS with circular food images & labels below -->
+            </div>
+        </header>
+
+        <!-- Hero Aesthetic Banner -->
+        <section class="px-4 pt-4 pb-2">
+            <div class="relative overflow-hidden rounded-2xl bg-espresso text-cream p-5 sm:p-6 shadow-soft">
+                <!-- Subtle decorative warm gold circles -->
+                <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-caramel/25 blur-xl pointer-events-none"></div>
+                <div class="absolute right-4 bottom-2 opacity-15 pointer-events-none">
+                    <svg class="w-24 h-24 text-caramel" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M2 19h18v2H2v-2zm2-2h14v-6H4v6zm14-8h2a2 2 0 0 1 0 4h-2V9zM5 3h2v4H5V3zm4 0h2v4H9V3zm4 0h2v4h-2V3z"/>
+                    </svg>
+                </div>
+
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-espresso bg-caramel px-2.5 py-0.5 rounded-full mb-2 shadow-sm">
+                            🔥 Limited Offer • Today Only
+                        </span>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold leading-snug">
+                            Flat 20% Off Your Table Order
+                        </h2>
+                        <p class="text-xs sm:text-sm text-cream/80 mt-1 leading-relaxed">
+                            Show code <strong class="text-caramel font-bold tracking-wider">VELVET20</strong> at <span class="text-cream font-semibold">Table 04</span> on orders above ₹499.
+                        </p>
+
+                        <!-- Interactive Copy Code Button -->
+                        <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="copyOfferCode('VELVET20')"
+                                class="inline-flex items-center gap-1.5 bg-caramel hover:bg-caramel-dark text-espresso text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95"
+                            >
+                                <span>Copy Code: VELVET20</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                            <span class="text-[11px] text-cream/65">
+                                Valid for dine-in today
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Eye-catching 20% OFF Badge -->
+                    <div class="hidden sm:flex shrink-0 flex-col items-center justify-center w-20 h-20 rounded-2xl bg-caramel/15 border border-caramel/40 text-center">
+                        <span class="font-serif text-2xl font-bold text-caramel leading-none">20%</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-cream/90 mt-1">OFF</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Veg Filter Bar -->
+        <section class="px-4 py-2 flex items-center gap-2">
+            <div class="relative flex-1">
+                <svg class="w-4 h-4 text-muted-cocoa absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search coffee, bites, desserts..."
+                    class="w-full bg-white border border-soft-border rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-espresso placeholder:text-muted-cocoa/70 focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:border-caramel transition"
+                >
+            </div>
+
+            <!-- Veg Only Toggle -->
+            <button
+                id="vegToggleBtn"
+                type="button"
+                onclick="toggleVegOnly()"
+                class="shrink-0 flex items-center gap-1.5 bg-white border border-soft-border rounded-xl px-3 py-2 text-xs font-semibold text-espresso transition hover:border-emerald-400"
+                aria-pressed="false"
+            >
+                <span class="diet-dot diet-veg"></span>
+                <span>Veg</span>
+            </button>
+        </section>
+
+        <!-- Menu Grid Container -->
+        <main class="px-4 pt-2 flex-1" id="menuContainer">
+            <!-- Dynamically rendered by JS -->
+        </main>
+
+        <!-- Brand Footer Attribution -->
+        <footer class="px-4 pt-8 pb-4 text-center">
+            <div class="inline-flex flex-col items-center gap-1 border-t border-soft-border pt-5 w-full">
+                <p class="font-serif text-sm text-espresso font-semibold">Velvet Roast Cafe</p>
+                <p class="text-[11px] text-muted-cocoa">
+                    Interactive Smart QR Menu Sample powered by <span class="font-semibold text-caramel">BrowseVerse</span>
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Floating Bottom Shortlist / Cart Bar -->
+    <div
+        id="floatingCartBar"
+        class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[568px] z-40 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none"
+    >
+        <button
+            id="floatingCartBtn"
+            type="button"
+            onclick="openShortlistModal()"
+            class="w-full bg-espresso hover:bg-[#3A2A23] text-cream rounded-2xl px-4 py-3.5 shadow-float flex items-center justify-between gap-3 active:scale-[0.96] transition-transform"
+        >
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-caramel text-espresso font-bold text-sm flex items-center justify-center shadow-inner" id="cartCountBadge">
+                    0
+                </div>
+                <div class="text-left">
+                    <p class="text-[11px] text-cream/70 font-medium leading-none mb-1">Your Table Shortlist</p>
+                    <p class="text-sm font-bold leading-none" id="cartTotalText">₹0</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-caramel bg-cream/10 px-3.5 py-2 rounded-xl">
+                <span>View Shortlist</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </div>
+        </button>
+    </div>
+
+    <!-- Slide-Up Shortlist Modal ("Show This List to Staff") -->
+    <div
+        id="shortlistModal"
+        class="fixed inset-0 z-50 hidden items-end justify-center sm:items-center"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+    >
+        <!-- Backdrop -->
+        <div
+            id="modalBackdrop"
+            class="modal-backdrop absolute inset-0 bg-espresso/60 backdrop-blur-xs opacity-0"
+            onclick="closeShortlistModal()"
+        ></div>
+
+        <!-- Sheet Content -->
+        <div
+            id="modalSheet"
+            class="modal-sheet relative z-10 w-full max-w-lg bg-cream rounded-t-3xl sm:rounded-3xl shadow-modal max-h-[88vh] flex flex-col translate-y-full"
+        >
+            <!-- Drag Handle (Mobile feel) -->
+            <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
+                <div class="w-11 h-1.5 rounded-full bg-soft-border"></div>
+            </div>
+
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 border-b border-soft-border flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-sage border border-sage-border px-2 py-0.5 rounded-full">
+                            Table 04
+                        </span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-caramel">
+                            Show This List to Staff
+                        </span>
+                    </div>
+                    <h3 id="modalTitle" class="font-serif text-xl font-bold text-espresso mt-0.5">
+                        Your Shortlist
+                    </h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeShortlistModal()"
+                    class="w-9 h-9 rounded-full bg-white border border-soft-border flex items-center justify-center text-espresso hover:bg-soft-border/50 transition"
+                    aria-label="Close shortlist"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Body -->
+            <div class="px-5 py-4 overflow-y-auto flex-1 space-y-4">
+                <!-- Itemized List -->
+                <div id="shortlistItemsContainer" class="space-y-3">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Special Notes Input -->
+                <div class="bg-white border border-soft-border rounded-2xl p-3.5">
+                    <label for="specialNotes" class="block text-xs font-semibold text-espresso mb-1.5 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        Special Notes for Barista / Kitchen
+                    </label>
+                    <textarea
+                        id="specialNotes"
+                        rows="2"
+                        placeholder="e.g., Less sugar, extra hot, oat milk, no ice..."
+                        class="w-full text-xs sm:text-sm text-espresso placeholder:text-muted-cocoa/60 bg-cream/60 border border-soft-border rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:border-caramel resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Price Summary -->
+                <div class="bg-sage/70 border border-sage-border rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-muted-cocoa">Estimated Subtotal</p>
+                        <p class="text-[11px] text-emerald-800/80">Taxes as applicable at the counter</p>
+                    </div>
+                    <p class="font-serif text-2xl font-bold text-espresso" id="modalSubtotal">₹0</p>
+                </div>
+
+                <p class="text-[11px] text-center text-muted-cocoa px-2">
+                    💡 This is a <strong class="text-espresso">Version 1 Smart Menu</strong>. Please show this screen to our staff or share via WhatsApp to place your order.
+                </p>
+            </div>
+
+            <!-- Modal Sticky Footer Actions -->
+            <div class="px-5 py-4 border-t border-soft-border bg-white/80 rounded-b-3xl flex items-center gap-2.5">
+                <button
+                    type="button"
+                    onclick="clearShortlist()"
+                    class="px-4 py-3 rounded-xl border border-soft-border bg-white text-xs sm:text-sm font-semibold text-muted-cocoa hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition"
+                >
+                    Clear List
+                </button>
+                <button
+                    type="button"
+                    onclick="shareViaWhatsApp()"
+                    class="flex-1 px-4 py-3 rounded-xl bg-espresso hover:bg-[#3A2A23] text-cream text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]"
+                >
+                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 005.84 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.21-3.52-8.41zM12.07 21.84h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.69.97.99-3.6-.24-.37a9.85 9.85 0 01-1.51-5.28c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.87-9.92 9.87zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+                    </svg>
+                    <span>Share via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Message Container (Zero alert() usage) -->
+    <div id="toastContainer" class="fixed top-20 left-1/2 z-[60] pointer-events-none"></div>
+
+    <!-- Slide-Out Navigation Menu ("More" Button Drawer) -->
+    <div
+        id="navMenuModal"
+        class="fixed inset-0 z-50 hidden items-start justify-start"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick Menu Navigation"
+    >
+        <div
+            id="navMenuBackdrop"
+            class="modal-backdrop absolute inset-0 bg-espresso/60 backdrop-blur-xs opacity-0"
+            onclick="closeNavMenu()"
+        ></div>
+        <aside
+            id="navMenuSheet"
+            class="modal-sheet relative z-10 w-[82%] max-w-[300px] h-full bg-cream shadow-modal flex flex-col -translate-x-full border-r border-soft-border"
+        >
+            <div class="px-5 pt-5 pb-4 border-b border-soft-border flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-caramel">Velvet Roast</p>
+                    <h3 class="font-serif text-xl font-bold text-espresso leading-tight">Explore Menu</h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeNavMenu()"
+                    class="w-8 h-8 rounded-full bg-white border border-soft-border flex items-center justify-center text-espresso hover:bg-soft-border/50 transition"
+                    aria-label="Close navigation"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="p-3.5 space-y-1.5 flex-1 overflow-y-auto">
+                <button type="button" onclick="handleNavAction('home')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold text-espresso hover:bg-white border border-transparent hover:border-soft-border transition">
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=100&q=80" alt="Home" class="w-9 h-9 rounded-lg object-cover border border-soft-border shrink-0">
+                    <span>Home</span>
+                </button>
+                <button type="button" onclick="handleNavAction('offers')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold text-espresso hover:bg-white border border-transparent hover:border-soft-border transition">
+                    <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=100&q=80" alt="Offers" class="w-9 h-9 rounded-lg object-cover border border-caramel/40 shrink-0">
+                    <div class="flex-1 flex items-center justify-between">
+                        <span>Offers &amp; Deals</span>
+                        <span class="text-[10px] font-bold uppercase bg-caramel text-espresso px-2 py-0.5 rounded-full">4 Live</span>
+                    </div>
+                </button>
+                <button type="button" onclick="handleNavAction('combo')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold text-espresso hover:bg-white border border-transparent hover:border-soft-border transition">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=100&q=80" alt="Meal Combo" class="w-9 h-9 rounded-lg object-cover border border-soft-border shrink-0">
+                    <span>Meal Combo</span>
+                </button>
+                <button type="button" onclick="handleNavAction('popular')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold text-espresso hover:bg-white border border-transparent hover:border-soft-border transition">
+                    <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=100&q=80" alt="Popular" class="w-9 h-9 rounded-lg object-cover border border-soft-border shrink-0">
+                    <span>Popular</span>
+                </button>
+                <button type="button" onclick="handleNavAction('value')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold text-espresso hover:bg-white border border-transparent hover:border-soft-border transition">
+                    <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=100&q=80" alt="Value Hour" class="w-9 h-9 rounded-lg object-cover border border-soft-border shrink-0">
+                    <span>Value Hour</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-soft-border text-center">
+                <p class="text-[11px] text-muted-cocoa">
+                    Powered by <span class="font-semibold text-caramel">BrowseVerse</span>
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Dedicated Offers & Deals Modal -->
+    <div
+        id="offersModal"
+        class="fixed inset-0 z-50 hidden items-end justify-center sm:items-center"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="offersModalTitle"
+    >
+        <div
+            id="offersBackdrop"
+            class="modal-backdrop absolute inset-0 bg-espresso/60 backdrop-blur-xs opacity-0"
+            onclick="closeOffersModal()"
+        ></div>
+        <div
+            id="offersSheet"
+            class="modal-sheet relative z-10 w-full max-w-lg bg-cream rounded-t-3xl sm:rounded-3xl shadow-modal max-h-[88vh] flex flex-col translate-y-full"
+        >
+            <div class="w-full flex justify-center pt-2.5 pb-1 sm:hidden">
+                <div class="w-11 h-1.5 rounded-full bg-soft-border"></div>
+            </div>
+            <div class="px-5 py-3.5 border-b border-soft-border flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-caramel">Exclusive Cafe Deals</span>
+                    <h3 id="offersModalTitle" class="font-serif text-xl font-bold text-espresso mt-0.5">
+                        Available Offers
+                    </h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeOffersModal()"
+                    class="w-9 h-9 rounded-full bg-white border border-soft-border flex items-center justify-center text-espresso hover:bg-soft-border/50 transition"
+                    aria-label="Close offers"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 space-y-3">
+                <!-- Offer 1: Order above 1500 for 30% off -->
+                <div class="bg-white border border-soft-border rounded-2xl p-4 shadow-soft flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-espresso bg-caramel/25 px-2 py-0.5 rounded-full mb-1">Mega Saver</span>
+                            <h4 class="font-serif text-lg font-bold text-espresso leading-snug">30% OFF Orders Above ₹1,500</h4>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-caramel shrink-0">30%</span>
+                    </div>
+                    <p class="text-xs text-muted-cocoa">Perfect for full meals &amp; big tables. Valid on dine-in orders of ₹1,500 or more.</p>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold tracking-wider text-espresso bg-cream border border-soft-border px-2.5 py-1 rounded-lg">FEAST30</span>
+                        <button type="button" onclick="copyOfferCode('FEAST30')" class="text-xs font-bold bg-espresso text-cream px-3 py-1.5 rounded-xl hover:bg-[#3A2A23] transition active:scale-95">
+                            Copy Code
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offer 2: Wednesday Rush -->
+                <div class="bg-white border border-soft-border rounded-2xl p-4 shadow-soft flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-900 bg-sage border border-sage-border px-2 py-0.5 rounded-full mb-1">Mid-Week Special</span>
+                            <h4 class="font-serif text-lg font-bold text-espresso leading-snug">Wednesday Rush</h4>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-emerald-700 shrink-0">BOGO</span>
+                    </div>
+                    <p class="text-xs text-muted-cocoa">Beat the mid-week slump! Buy 1 Signature Coffee, get 1 at 50% off every Wednesday, 2 PM – 6 PM.</p>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold tracking-wider text-espresso bg-cream border border-soft-border px-2.5 py-1 rounded-lg">WEDRUSH</span>
+                        <button type="button" onclick="copyOfferCode('WEDRUSH')" class="text-xs font-bold bg-espresso text-cream px-3 py-1.5 rounded-xl hover:bg-[#3A2A23] transition active:scale-95">
+                            Copy Code
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offer 3: Weekend Party Group Discount -->
+                <div class="bg-white border border-soft-border rounded-2xl p-4 shadow-soft flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-espresso bg-caramel/25 px-2 py-0.5 rounded-full mb-1">Fri – Sun</span>
+                            <h4 class="font-serif text-lg font-bold text-espresso leading-snug">Weekend Party Group Discount</h4>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-caramel shrink-0">25%</span>
+                    </div>
+                    <p class="text-xs text-muted-cocoa">Coming with friends or family? Groups of 4 or more get flat 25% off the entire table bill.</p>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold tracking-wider text-espresso bg-cream border border-soft-border px-2.5 py-1 rounded-lg">GROUP25</span>
+                        <button type="button" onclick="copyOfferCode('GROUP25')" class="text-xs font-bold bg-espresso text-cream px-3 py-1.5 rounded-xl hover:bg-[#3A2A23] transition active:scale-95">
+                            Copy Code
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Offer 4: Next Order Discount -->
+                <div class="bg-white border border-soft-border rounded-2xl p-4 shadow-soft flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-900 bg-sage border border-sage-border px-2 py-0.5 rounded-full mb-1">Thank You Perk</span>
+                            <h4 class="font-serif text-lg font-bold text-espresso leading-snug">Next Order Discount</h4>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-emerald-700 shrink-0">15%</span>
+                    </div>
+                    <p class="text-xs text-muted-cocoa">Enjoy 15% off on your very next visit to Velvet Roast Cafe. Simply show your previous bill or code.</p>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold tracking-wider text-espresso bg-cream border border-soft-border px-2.5 py-1 rounded-lg">COMEBACK15</span>
+                        <button type="button" onclick="copyOfferCode('COMEBACK15')" class="text-xs font-bold bg-espresso text-cream px-3 py-1.5 rounded-xl hover:bg-[#3A2A23] transition active:scale-95">
+                            Copy Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-Up Item Detail Modal (Tap any dish to view full details) -->
+    <div
+        id="itemDetailModal"
+        class="fixed inset-0 z-50 hidden items-end justify-center sm:items-center"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailItemName"
+    >
+        <!-- Backdrop -->
+        <div
+            id="detailBackdrop"
+            class="modal-backdrop absolute inset-0 bg-espresso/60 backdrop-blur-xs opacity-0"
+            onclick="closeItemDetail()"
+        ></div>
+
+        <!-- Sheet Content -->
+        <div
+            id="detailSheet"
+            class="modal-sheet relative z-10 w-full max-w-lg bg-cream rounded-t-3xl sm:rounded-3xl shadow-modal max-h-[90vh] flex flex-col overflow-hidden translate-y-full"
+        >
+            <!-- Hero Photo Header -->
+            <div class="relative w-full h-56 sm:h-64 bg-[#EFE3D8] shrink-0">
+                <img
+                    id="detailItemImage"
+                    src=""
+                    alt=""
+                    class="w-full h-full object-cover"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-espresso/20 pointer-events-none"></div>
+                <button
+                    type="button"
+                    onclick="closeItemDetail()"
+                    class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-cream/90 backdrop-blur-sm border border-soft-border flex items-center justify-center text-espresso shadow-md hover:bg-white transition"
+                    aria-label="Close item details"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div id="detailBadgeWrap" class="absolute bottom-3.5 left-4 flex items-center gap-2"></div>
+            </div>
+
+            <!-- Scrollable Details Body -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p id="detailCategory" class="text-[11px] font-semibold uppercase tracking-[0.12em] text-caramel mb-1"></p>
+                        <h3 id="detailItemName" class="font-serif text-2xl font-bold text-espresso leading-tight"></h3>
+                    </div>
+                    <p id="detailItemPrice" class="font-serif text-2xl font-bold text-espresso shrink-0"></p>
+                </div>
+
+                <p id="detailItemDesc" class="text-sm text-muted-cocoa leading-relaxed"></p>
+
+                <!-- Quick Highlight Chips -->
+                <div class="flex flex-wrap items-center gap-2 pt-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white border border-soft-border text-espresso px-3 py-1 rounded-full">
+                        ⏱ Freshly made (~8–12 mins)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-sage border border-sage-border text-emerald-900 px-3 py-1 rounded-full">
+                        ✦ Dine-in Table 04
+                    </span>
+                </div>
+            </div>
+
+            <!-- Sticky Action Footer -->
+            <div id="detailModalFooter" class="px-5 py-4 border-t border-soft-border bg-white/90 flex items-center justify-between gap-3">
+                <!-- Populated dynamically with Add / Stepper button -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /**
+         * Velvet Roast Cafe — Curated Sample Menu Data
+         * Categories: Signature Coffee, Cold Brews, Artisan Bites, Desserts
+         */
+        const CATEGORIES = [
+            {
+                id: "All",
+                label: "All",
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=160&q=80"
+            },
+            {
+                id: "Signature Coffee",
+                label: "Coffee",
+                image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=160&q=80"
+            },
+            {
+                id: "Cold Brews",
+                label: "Cold Brew",
+                image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=160&q=80"
+            },
+            {
+                id: "Artisan Bites",
+                label: "Bites",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=160&q=80"
+            },
+            {
+                id: "Desserts",
+                label: "Desserts",
+                image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=160&q=80"
+            }
+        ];
+
+        const MENU_ITEMS = [
+            // Signature Coffee
+            {
+                id: "c1",
+                name: "Velvet Hazelnut Latte",
+                category: "Signature Coffee",
+                price: 240,
+                veg: true,
+                badge: "Bestseller",
+                desc: "Double espresso folded with velvety steamed milk and roasted hazelnut syrup.",
+                image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "E8DDD5"
+            },
+            {
+                id: "c2",
+                name: "Classic Flat White",
+                category: "Signature Coffee",
+                price: 210,
+                veg: true,
+                badge: "",
+                desc: "Rich ristretto shots topped with silky micro-foam for a balanced, smooth finish.",
+                image: "https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "E8DDD5"
+            },
+            {
+                id: "c3",
+                name: "Caramel Macchiato",
+                category: "Signature Coffee",
+                price: 260,
+                veg: true,
+                badge: "Chef's Pick",
+                desc: "Vanilla-infused milk marked with espresso and finished with warm salted caramel drizzle.",
+                image: "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "E8DDD5"
+            },
+            // Cold Brews
+            {
+                id: "cb1",
+                name: "Signature Iced Cold Brew",
+                category: "Cold Brews",
+                price: 220,
+                veg: true,
+                badge: "18-Hr Brew",
+                desc: "Slow-steeped Chikmagalur arabica beans served over crystal ice with subtle cocoa notes.",
+                image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "DDD5CE"
+            },
+            {
+                id: "cb2",
+                name: "Orange Tonic Cold Brew",
+                category: "Cold Brews",
+                price: 250,
+                veg: true,
+                badge: "Refreshing",
+                desc: "Crisp tonic water layered with cold brew concentrate and a twist of fresh orange peel.",
+                image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "DDD5CE"
+            },
+            {
+                id: "cb3",
+                name: "Vietnamese Iced Coffee",
+                category: "Cold Brews",
+                price: 230,
+                veg: true,
+                badge: "Bestseller",
+                desc: "Bold dark-roast espresso poured over sweet condensed milk and crushed ice.",
+                image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "DDD5CE"
+            },
+            // Artisan Bites
+            {
+                id: "b1",
+                name: "Truffle Mushroom Sourdough",
+                category: "Artisan Bites",
+                price: 310,
+                veg: true,
+                badge: "Popular",
+                desc: "Toasted country sourdough topped with creamy garlic mushrooms, thyme, and truffle oil.",
+                image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "EFE3D8"
+            },
+            {
+                id: "b2",
+                name: "Smoky Crispy Chicken Burger",
+                category: "Artisan Bites",
+                price: 340,
+                veg: false,
+                badge: "Bestseller",
+                desc: "Golden buttermilk chicken fillet, aged cheddar, house slaw, and smoky chipotle mayo in a brioche bun.",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "EFE3D8"
+            },
+            {
+                id: "b3",
+                name: "Pesto Pane & Burrata",
+                category: "Artisan Bites",
+                price: 320,
+                veg: true,
+                badge: "",
+                desc: "Warm focaccia layered with fresh basil pesto, cherry tomatoes, and creamy burrata.",
+                image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "EFE3D8"
+            },
+            // Desserts
+            {
+                id: "d1",
+                name: "Classic Espresso Tiramisu",
+                category: "Desserts",
+                price: 290,
+                veg: true,
+                badge: "Must Try",
+                desc: "Espresso-soaked savoiardi biscuits layered with whipped mascarpone cream and Dutch cocoa.",
+                image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "ECE0D6"
+            },
+            {
+                id: "d2",
+                name: "Warm Butter Croissant",
+                category: "Desserts",
+                price: 180,
+                veg: true,
+                badge: "Fresh Baked",
+                desc: "Flaky, golden-brown French butter pastry baked fresh every morning.",
+                image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "ECE0D6"
+            },
+            {
+                id: "d3",
+                name: "Belgian Chocolate Brownie",
+                category: "Desserts",
+                price: 240,
+                veg: true,
+                badge: "",
+                desc: "Fudgy dark chocolate walnut brownie served warm with a dusting of sea salt.",
+                image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=400&q=80",
+                fallbackColor: "ECE0D6"
+            }
+        ];
+
+        // App State
+        let activeCategory = "All";
+        let activeSpecialFilter = null; // null | 'popular' | 'value' | 'combo'
+        let vegOnly = false;
+        let searchQuery = "";
+        let cart = {}; // { itemId: quantity }
+        let currentDetailItemId = null;
+
+        // Navigation Drawer ("More" button) Controls
+        function openNavMenu() {
+            const modal = document.getElementById("navMenuModal");
+            const backdrop = document.getElementById("navMenuBackdrop");
+            const sheet = document.getElementById("navMenuSheet");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            requestAnimationFrame(() => {
+                backdrop.classList.remove("opacity-0");
+                backdrop.classList.add("opacity-100");
+                sheet.classList.remove("-translate-x-full");
+                sheet.classList.add("translate-x-0");
+            });
+        }
+
+        function closeNavMenu() {
+            const modal = document.getElementById("navMenuModal");
+            const backdrop = document.getElementById("navMenuBackdrop");
+            const sheet = document.getElementById("navMenuSheet");
+            backdrop.classList.remove("opacity-100");
+            backdrop.classList.add("opacity-0");
+            sheet.classList.remove("translate-x-0");
+            sheet.classList.add("-translate-x-full");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                if (document.getElementById("offersModal").classList.contains("hidden")) {
+                    document.body.style.overflow = "";
+                }
+            }, 300);
+        }
+
+        function openOffersModal() {
+            const modal = document.getElementById("offersModal");
+            const backdrop = document.getElementById("offersBackdrop");
+            const sheet = document.getElementById("offersSheet");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            requestAnimationFrame(() => {
+                backdrop.classList.remove("opacity-0");
+                backdrop.classList.add("opacity-100");
+                sheet.classList.remove("translate-y-full");
+                sheet.classList.add("translate-y-0");
+            });
+        }
+
+        function closeOffersModal() {
+            const modal = document.getElementById("offersModal");
+            const backdrop = document.getElementById("offersBackdrop");
+            const sheet = document.getElementById("offersSheet");
+            backdrop.classList.remove("opacity-100");
+            backdrop.classList.add("opacity-0");
+            sheet.classList.remove("translate-y-0");
+            sheet.classList.add("translate-y-full");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                document.body.style.overflow = "";
+            }, 300);
+        }
+
+        function handleNavAction(action) {
+            closeNavMenu();
+            if (action === "offers") {
+                setTimeout(() => openOffersModal(), 180);
+                return;
+            }
+            if (action === "home") {
+                activeSpecialFilter = null;
+                activeCategory = "All";
+                searchQuery = "";
+                document.getElementById("searchInput").value = "";
+                showToast("Showing full menu");
+            } else if (action === "combo") {
+                activeSpecialFilter = "combo";
+                activeCategory = "Artisan Bites";
+                showToast("Showing Meal Combo picks");
+            } else if (action === "popular") {
+                activeSpecialFilter = "popular";
+                activeCategory = "All";
+                showToast("Showing Popular bestsellers");
+            } else if (action === "value") {
+                activeSpecialFilter = "value";
+                activeCategory = "All";
+                showToast("Showing Value Hour picks (₹240 & under)");
+            }
+            renderCategoryPills();
+            renderMenu();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Helper: Show clean toast message instead of alert()
+        function showToast(message) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "toast-anim bg-espresso text-cream text-xs font-medium px-4 py-2 rounded-full shadow-float whitespace-nowrap mb-2";
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2200);
+        }
+
+        // Helper: Copy promo offer code safely using execCommand
+        function copyOfferCode(code) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = code;
+            tempInput.setAttribute("readonly", "");
+            tempInput.style.position = "absolute";
+            tempInput.style.left = "-9999px";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast(`Offer code "${code}" copied! Show to staff`);
+            } catch (err) {
+                showToast(`Use code "${code}" at Table 04`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Render Horizontal Visual Category Buttons (Circular image on top, label below)
+        function renderCategoryPills() {
+            const container = document.getElementById("categoryPills");
+            if (!container) return;
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCategory('${cat.id}')"
+                        class="flex flex-col items-center gap-1.5 shrink-0 group focus:outline-none"
+                    >
+                        <div class="w-14 h-14 rounded-full p-0.5 transition-all duration-200 ${
+                            isActive
+                                ? "bg-caramel shadow-md scale-105"
+                                : "bg-soft-border/70 group-hover:bg-caramel/50"
+                        }">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-cream border-2 border-cream">
+                                <img
+                                    src="${cat.image}"
+                                    alt="${cat.label}"
+                                    class="w-full h-full object-cover"
+                                    loading="lazy"
+                                >
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-semibold tracking-wide transition-colors ${
+                            isActive ? "text-espresso font-bold" : "text-muted-cocoa group-hover:text-espresso"
+                        }">
+                            ${cat.label}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            activeSpecialFilter = null;
+            renderCategoryPills();
+            renderMenu();
+        }
+
+        function toggleVegOnly() {
+            vegOnly = !vegOnly;
+            const btn = document.getElementById("vegToggleBtn");
+            btn.setAttribute("aria-pressed", vegOnly);
+            if (vegOnly) {
+                btn.classList.add("bg-sage", "border-emerald-500", "text-emerald-900");
+                btn.classList.remove("bg-white", "border-soft-border", "text-espresso");
+                showToast("Showing Veg items only");
+            } else {
+                btn.classList.remove("bg-sage", "border-emerald-500", "text-emerald-900");
+                btn.classList.add("bg-white", "border-soft-border", "text-espresso");
+            }
+            renderMenu();
+        }
+
+        // Cart Quantity Handlers
+        function updateQty(itemId, delta) {
+            const current = cart[itemId] || 0;
+            const next = Math.max(0, current + delta);
+            if (next === 0) {
+                delete cart[itemId];
+            } else {
+                cart[itemId] = next;
+                if (current === 0 && delta > 0) {
+                    const item = MENU_ITEMS.find(i => i.id === itemId);
+                    if (item) showToast(`Added ${item.name} to shortlist`);
+                }
+            }
+            renderMenu();
+            updateFloatingBar(delta > 0);
+            if (!document.getElementById("shortlistModal").classList.contains("hidden")) {
+                renderShortlistModalContent();
+            }
+            if (currentDetailItemId === itemId && !document.getElementById("itemDetailModal").classList.contains("hidden")) {
+                renderDetailFooter(itemId);
+            }
+        }
+
+        // Item Detail Modal Open / Close
+        function openItemDetail(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+            currentDetailItemId = itemId;
+
+            const fallbackUrl = `https://placehold.co/600x400/${item.fallbackColor}/2C1F1A?text=${encodeURIComponent(item.name.split(" ").slice(0,2).join("+"))}`;
+            const imgEl = document.getElementById("detailItemImage");
+            imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallbackUrl; };
+            imgEl.src = item.image;
+            imgEl.alt = item.name;
+
+            document.getElementById("detailCategory").textContent = item.category;
+            document.getElementById("detailItemName").textContent = item.name;
+            document.getElementById("detailItemPrice").textContent = `₹${item.price}`;
+            document.getElementById("detailItemDesc").textContent = item.desc;
+
+            document.getElementById("detailBadgeWrap").innerHTML = `
+                <span class="diet-dot ${item.veg ? 'diet-veg' : 'diet-nonveg'} shadow-sm" title="${item.veg ? 'Veg' : 'Non-Veg'}"></span>
+                ${item.badge ? `
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-espresso bg-cream/95 px-2.5 py-0.5 rounded-full shadow-sm">
+                        ${item.badge}
+                    </span>
+                ` : ""}
+            `;
+
+            renderDetailFooter(itemId);
+
+            const modal = document.getElementById("itemDetailModal");
+            const backdrop = document.getElementById("detailBackdrop");
+            const sheet = document.getElementById("detailSheet");
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove("opacity-0");
+                backdrop.classList.add("opacity-100");
+                sheet.classList.remove("translate-y-full");
+                sheet.classList.add("translate-y-0");
+            });
+        }
+
+        function renderDetailFooter(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+            const qty = cart[itemId] || 0;
+            const footer = document.getElementById("detailModalFooter");
+
+            if (qty === 0) {
+                footer.innerHTML = `
+                    <button
+                        type="button"
+                        onclick="updateQty('${item.id}', 1)"
+                        class="w-full py-3 rounded-xl bg-espresso hover:bg-[#3A2A23] text-cream text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+                    >
+                        + Add to Shortlist • ₹${item.price}
+                    </button>
+                `;
+            } else {
+                footer.innerHTML = `
+                    <div class="inline-flex items-center bg-cream border border-soft-border rounded-xl overflow-hidden h-11">
+                        <button
+                            type="button"
+                            onclick="updateQty('${item.id}', -1)"
+                            class="w-11 h-full flex items-center justify-center text-lg font-bold text-espresso hover:bg-soft-border/50"
+                            aria-label="Decrease quantity"
+                        >−</button>
+                        <span class="w-8 text-center text-sm font-bold text-espresso">${qty}</span>
+                        <button
+                            type="button"
+                            onclick="updateQty('${item.id}', 1)"
+                            class="w-11 h-full flex items-center justify-center text-lg font-bold text-espresso hover:bg-soft-border/50"
+                            aria-label="Increase quantity"
+                        >+</button>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="closeItemDetail()"
+                        class="flex-1 h-11 rounded-xl bg-espresso hover:bg-[#3A2A23] text-cream text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+                    >
+                        Done • ₹${(item.price * qty).toLocaleString("en-IN")}
+                    </button>
+                `;
+            }
+        }
+
+        function closeItemDetail() {
+            const modal = document.getElementById("itemDetailModal");
+            const backdrop = document.getElementById("detailBackdrop");
+            const sheet = document.getElementById("detailSheet");
+
+            backdrop.classList.remove("opacity-100");
+            backdrop.classList.add("opacity-0");
+            sheet.classList.remove("translate-y-0");
+            sheet.classList.add("translate-y-full");
+
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                currentDetailItemId = null;
+                if (document.getElementById("shortlistModal").classList.contains("hidden")) {
+                    document.body.style.overflow = "";
+                }
+            }, 300);
+        }
+
+        // Compute Cart Totals
+        function getCartSummary() {
+            let count = 0;
+            let total = 0;
+            const items = [];
+            Object.entries(cart).forEach(([id, qty]) => {
+                const item = MENU_ITEMS.find(m => m.id === id);
+                if (item && qty > 0) {
+                    count += qty;
+                    total += item.price * qty;
+                    items.push({ ...item, qty });
+                }
+            });
+            return { count, total, items };
+        }
+
+        // Update Floating Bottom Bar
+        function updateFloatingBar(animate = false) {
+            const { count, total } = getCartSummary();
+            const bar = document.getElementById("floatingCartBar");
+            const badge = document.getElementById("cartCountBadge");
+            badge.textContent = count;
+            document.getElementById("cartTotalText").textContent = `₹${total.toLocaleString("en-IN")}`;
+
+            if (count > 0) {
+                bar.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
+                bar.classList.add("translate-y-0", "opacity-100");
+
+                if (animate && badge) {
+                    badge.classList.remove("badge-bump");
+                    void badge.offsetWidth; // trigger reflow to restart badge animation only
+                    badge.classList.add("badge-bump");
+                }
+            } else {
+                bar.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
+                bar.classList.remove("translate-y-0", "opacity-100");
+            }
+        }
+
+        // Render Single-Column Horizontal Menu List Grouped by Category
+        function renderMenu() {
+            const container = document.getElementById("menuContainer");
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = MENU_ITEMS.filter(item => {
+                const matchCat = activeCategory === "All" || item.category === activeCategory;
+                const matchVeg = !vegOnly || item.veg;
+                const matchSpecial =
+                    !activeSpecialFilter ||
+                    (activeSpecialFilter === "popular" && ["Bestseller", "Must Try", "Popular", "Chef's Pick"].includes(item.badge)) ||
+                    (activeSpecialFilter === "value" && item.price <= 240) ||
+                    (activeSpecialFilter === "combo" && (item.category === "Artisan Bites" || item.badge === "Bestseller"));
+                const matchSearch = !q ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.desc.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q);
+                return matchCat && matchVeg && matchSpecial && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border border-soft-border rounded-2xl p-8 text-center my-6">
+                        <p class="font-serif text-lg font-semibold text-espresso">No dishes found</p>
+                        <p class="text-xs text-muted-cocoa mt-1">Try clearing your search or switching category.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by category for elegant section headings
+            const grouped = {};
+            filtered.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            container.innerHTML = Object.entries(grouped).map(([categoryName, items]) => `
+                <section class="mb-7">
+                    <div class="flex items-center justify-between mb-3.5 px-0.5">
+                        <h3 class="font-serif text-lg sm:text-xl font-bold text-espresso flex items-center gap-2">
+                            <span>${categoryName}</span>
+                            <span class="text-[11px] font-sans font-semibold text-muted-cocoa bg-white border border-soft-border px-2 py-0.5 rounded-full">
+                                ${items.length}
+                            </span>
+                        </h3>
+                    </div>
+
+                    <!-- Clean Single-Column Horizontal List (1 item per row) -->
+                    <div class="flex flex-col gap-[14px]">
+                        ${items.map(item => {
+                            const qty = cart[item.id] || 0;
+                            const fallbackUrl = `https://placehold.co/320x320/${item.fallbackColor}/2C1F1A?text=${encodeURIComponent(item.name.split(" ").slice(0,2).join("+"))}`;
+                            return `
+                                <article
+                                    onclick="openItemDetail('${item.id}')"
+                                    class="menu-card cursor-pointer bg-white rounded-2xl border border-soft-border hover:border-caramel/40 shadow-soft p-3.5 sm:p-4 flex items-start justify-between gap-4"
+                                >
+                                    <!-- Left Side: Badge, Title, Price & Description -->
+                                    <div class="flex-1 min-w-0 flex flex-col justify-between pt-0.5">
+                                        <!-- Veg/Non-Veg Dot + Optional Tag -->
+                                        <div class="flex items-center gap-2 mb-1.5">
+                                            <span class="diet-dot ${item.veg ? 'diet-veg' : 'diet-nonveg'}" title="${item.veg ? 'Veg' : 'Non-Veg'}"></span>
+                                            ${item.badge ? `
+                                                <span class="text-[10px] font-bold uppercase tracking-wider text-caramel bg-caramel/10 border border-caramel/25 px-2 py-0.5 rounded-full leading-none">
+                                                    ${item.badge}
+                                                </span>
+                                            ` : ""}
+                                        </div>
+
+                                        <!-- Item Name -->
+                                        <h4 class="font-serif text-[16px] sm:text-[17px] font-bold text-espresso leading-snug">
+                                            ${item.name}
+                                        </h4>
+
+                                        <!-- Price -->
+                                        <p class="text-[15px] font-bold text-espresso mt-1">
+                                            ₹${item.price}
+                                        </p>
+
+                                        <!-- 2-Line Appetizing Description -->
+                                        <p class="text-xs text-muted-cocoa mt-1.5 line-clamp-2 leading-relaxed">
+                                            ${item.desc}
+                                        </p>
+                                    </div>
+
+                                    <!-- Right Side: 112x112 Rounded Square Photo + Overlapping ADD / Stepper -->
+                                    <div class="relative shrink-0 w-[112px] mb-3.5">
+                                        <div class="w-[112px] h-[112px] rounded-2xl bg-[#F2EAE6] overflow-hidden border border-soft-border/80 shadow-sm">
+                                            <img
+                                                src="${item.image}"
+                                                alt="${item.name}"
+                                                loading="lazy"
+                                                onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                                                class="w-full h-full object-cover"
+                                            >
+                                        </div>
+
+                                        <!-- Overlapping Interactive Button / Quantity Stepper -->
+                                        <div class="absolute -bottom-3.5 left-1/2 -translate-x-1/2 w-[92px] z-10" onclick="event.stopPropagation()">
+                                            ${qty === 0 ? `
+                                                <button
+                                                    type="button"
+                                                    onclick="updateQty('${item.id}', 1)"
+                                                    class="w-full py-1.5 rounded-xl bg-white hover:bg-cream border border-caramel/60 text-espresso text-xs font-bold tracking-wide shadow-md transition active:scale-95"
+                                                >
+                                                    + ADD
+                                                </button>
+                                            ` : `
+                                                <div class="w-full h-[30px] inline-flex items-center justify-between bg-espresso text-cream rounded-xl overflow-hidden shadow-md border border-espresso">
+                                                    <button
+                                                        type="button"
+                                                        onclick="updateQty('${item.id}', -1)"
+                                                        class="w-7 h-full flex items-center justify-center text-sm font-bold hover:bg-white/10 active:bg-white/20"
+                                                        aria-label="Decrease quantity"
+                                                    >−</button>
+                                                    <span class="text-xs font-bold">${qty}</span>
+                                                    <button
+                                                        type="button"
+                                                        onclick="updateQty('${item.id}', 1)"
+                                                        class="w-7 h-full flex items-center justify-center text-sm font-bold hover:bg-white/10 active:bg-white/20"
+                                                        aria-label="Increase quantity"
+                                                    >+</button>
+                                                </div>
+                                            `}
+                                        </div>
+                                    </div>
+                                </article>
+                            `;
+                        }).join("")}
+                    </div>
+                </section>
+            `).join("");
+        }
+
+        // Modal Open / Close
+        function openShortlistModal() {
+            const modal = document.getElementById("shortlistModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            const sheet = document.getElementById("modalSheet");
+
+            renderShortlistModalContent();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove("opacity-0");
+                backdrop.classList.add("opacity-100");
+                sheet.classList.remove("translate-y-full");
+                sheet.classList.add("translate-y-0");
+            });
+        }
+
+        function closeShortlistModal() {
+            const modal = document.getElementById("shortlistModal");
+            const backdrop = document.getElementById("modalBackdrop");
+            const sheet = document.getElementById("modalSheet");
+
+            backdrop.classList.remove("opacity-100");
+            backdrop.classList.add("opacity-0");
+            sheet.classList.remove("translate-y-0");
+            sheet.classList.add("translate-y-full");
+
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                document.body.style.overflow = "";
+            }, 300);
+        }
+
+        // Render Shortlist Items Inside Modal
+        function renderShortlistModalContent() {
+            const { total, items } = getCartSummary();
+            const container = document.getElementById("shortlistItemsContainer");
+            document.getElementById("modalSubtotal").textContent = `₹${total.toLocaleString("en-IN")}`;
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 bg-white border border-soft-border rounded-2xl">
+                        <p class="font-serif text-base font-semibold text-espresso">Your shortlist is empty</p>
+                        <p class="text-xs text-muted-cocoa mt-1">Tap "+ Add" on any item to build your list.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="bg-white border border-soft-border rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="diet-dot ${item.veg ? 'diet-veg' : 'diet-nonveg'}"></span>
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-semibold text-espresso truncate">${item.name}</p>
+                            <p class="text-[11px] text-muted-cocoa">₹${item.price} each</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="inline-flex items-center bg-cream border border-soft-border rounded-xl overflow-hidden">
+                            <button
+                                type="button"
+                                onclick="updateQty('${item.id}', -1)"
+                                class="w-7 h-7 flex items-center justify-center text-sm font-bold text-espresso hover:bg-soft-border/50"
+                            >−</button>
+                            <span class="w-6 text-center text-xs font-bold text-espresso">${item.qty}</span>
+                            <button
+                                type="button"
+                                onclick="updateQty('${item.id}', 1)"
+                                class="w-7 h-7 flex items-center justify-center text-sm font-bold text-espresso hover:bg-soft-border/50"
+                            >+</button>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-espresso w-14 text-right">
+                            ₹${(item.price * item.qty).toLocaleString("en-IN")}
+                        </span>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function clearShortlist() {
+            cart = {};
+            document.getElementById("specialNotes").value = "";
+            renderMenu();
+            updateFloatingBar(false);
+            if (!document.getElementById("shortlistModal").classList.contains("hidden")) {
+                renderShortlistModalContent();
+            }
+            showToast("Shortlist cleared");
+        }
+
+        function shareViaWhatsApp() {
+            const { total, items } = getCartSummary();
+            if (items.length === 0) {
+                showToast("Add items to your shortlist first");
+                return;
+            }
+            const notes = document.getElementById("specialNotes").value.trim();
+            const lines = [
+                "*Velvet Roast Cafe — Table 04 Shortlist*",
+                "_(Sent via BrowseVerse Smart Menu)_",
+                "",
+                ...items.map(i => `• ${i.qty} x ${i.name} — ₹${i.price * i.qty}`),
+                "",
+                `*Estimated Subtotal:* ₹${total.toLocaleString("en-IN")}`
+            ];
+            if (notes) {
+                lines.push(`*Notes:* ${notes}`);
+            }
+            const encoded = encodeURIComponent(lines.join("\n"));
+            window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener,noreferrer");
+        }
+
+        // Search input listener
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            renderMenu();
+        });
+
+        // Initialize App
+        renderCategoryPills();
+        renderMenu();
+        updateFloatingBar();
+    </script>
+</body>
+</html>
